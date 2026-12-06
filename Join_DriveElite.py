@@ -315,7 +315,7 @@ def send_welcome_email(recipient_email, role, filepath):
     msg.add_attachment(file_data, maintype='application', subtype='pdf', filename=f"DriveElite_{doc_label}.pdf")
 
     try:
-        app_password = "chcskxti6hc2d7ao"
+        app_password = get_secret("email_password")
             
         with smtplib.SMTP_SSL('mail.driveelite.ph', 465) as smtp:
             smtp.login(sender_email, app_password)
@@ -519,7 +519,7 @@ st.markdown("""
     <div style='display: flex; justify-content: center; gap: 30px; flex-wrap: wrap;'>
         <div style='background-color: #F8FAFC; padding: 15px 25px; border-radius: 8px; border: 1px solid #E2E8F0; flex: 1; min-width: 250px;'>
             <h4 style='margin-top: 0; color: #0F172A;'>💼 EARN</h4>
-            <span style='color: #475569; font-size: 0.95em;'>List your car from anywhere in Luzon, Visayas, or Mindanao and become an Affiliate today.</span>
+            <span style='color: #475569; font-size: 0.95em;'>Once you sign up as an Affiliate, you can add any brand or unit—including EVs—and set your own daily rates (Self-Drive or With Driver).</span>
         </div>
         <div style='background-color: #F8FAFC; padding: 15px 25px; border-radius: 8px; border: 1px solid #E2E8F0; flex: 1; min-width: 250px;'>
             <h4 style='margin-top: 0; color: #0F172A;'>🚙 DRIVE</h4>
@@ -528,7 +528,6 @@ st.markdown("""
     </div>
 </div>
 """, unsafe_allow_html=True)
-
 #  --- LIVE FLEET PREVIEW SECTION ---
 st.markdown("<h2>🚙 Live Fleet Preview</h2>", unsafe_allow_html=True)
 st.write("Browse our exclusive fleet. Create a free Renter account to view rates and lock in your dates!")
