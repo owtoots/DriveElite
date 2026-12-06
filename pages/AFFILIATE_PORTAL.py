@@ -790,7 +790,10 @@ def main():
                                     except: pass
                                 
                                 input_key_app = f"chat_app_input_{b_ref_str}"
-                                if input_key_app not in st.session_state: st.session_state[input_key_app] = ""
+                                clear_flag_app = f"clear_{input_key_app}"
+                                if st.session_state.pop(clear_flag_app, False) or input_key_app not in st.session_state:
+                                    st.session_state[input_key_app] = ""
+
                                 c_msg, c_btn = st.columns([4, 1])
                                 chat_txt = c_msg.text_input("Reply", key=input_key_app, label_visibility="collapsed", placeholder="Type message to renter...")
                                 if c_btn.button("Send", key=f"send_app_{b_ref_str}", type="primary", use_container_width=True):
@@ -804,7 +807,7 @@ def main():
                                             if b['renter_email']:
                                                 send_alert_email(b['renter_email'], f"💬 DriveElite: Message from Host regarding #{b_ref_str}", f"Hello {b['renter_name']},\n\nYour host sent a message regarding booking #{b_ref_str}:\n\n\"{chat_txt.strip()}\"\n\nLog in to your renter portal to reply.")
                                         except: pass
-                                        st.session_state[input_key_app] = ""
+                                        st.session_state[clear_flag_app] = True
                                         st.rerun()
 
                             col_app, col_rej = st.columns(2)
@@ -1003,7 +1006,8 @@ def main():
 
                             # --- BULLETPROOF CHAT INPUT ---
                             input_key = f"chat_input_{b_ref_str}"
-                            if input_key not in st.session_state:
+                            clear_flag = f"clear_{input_key}"
+                            if st.session_state.pop(clear_flag, False) or input_key not in st.session_state:
                                 st.session_state[input_key] = ""
                                 
                             current_text = st.session_state[input_key]
@@ -1042,7 +1046,7 @@ def main():
                                         except: pass
 
                                         conn.commit()
-                                        st.session_state[input_key] = ""
+                                        st.session_state[clear_flag] = True
                                         st.rerun()
                                     except Exception as e:
                                         st.warning(f" ⚠️ **DATABASE ERROR:** {str(e)}")
