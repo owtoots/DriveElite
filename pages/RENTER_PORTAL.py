@@ -979,14 +979,27 @@ def main():
                         if status_clean in ['APPROVED', 'APPROVED_BY_HOST', 'HOST_APPROVED', 'AWAITING_PAYMENT', 'PENDING']:
                             st.markdown(f"**Amount Due:** ₱{float(b['amount']):,.2f}")
 
+                            # --- SECURED PAYMENT TRUST BANNER ---
+                            st.markdown("""
+                            <div style="background-color: #F0FDF4; border: 1px solid #BBF7D0; border-radius: 8px; padding: 10px 14px; margin: 8px 0 12px 0; text-align: center;">
+                                <span style="color: #166534; font-weight: 700; font-size: 14px;">
+                                    🔒 100% Secured & Verified Payment
+                                </span><br>
+                                <span style="color: #15803D; font-size: 12px;">
+                                    Your payment is safely held by DriveElite and only released to the host upon confirmed vehicle handover.
+                                </span>
+                            </div>
+                            """, unsafe_allow_html=True)
+
                             if gateway_mode == "XENDIT":
                                 st.info("💳 Xendit Secure Gateway Active.")
                                 dynamic_pay_url = b.get('pay_url') if 'pay_url' in b else None
 
                                 if pd.notna(dynamic_pay_url) and str(dynamic_pay_url).strip():
-                                    st.link_button("👉 PROCEED TO XENDIT SECURE CHECKOUT", str(dynamic_pay_url), type="primary", use_container_width=True)
+                                    st.link_button("🔒 PAY SECURELY VIA XENDIT", str(dynamic_pay_url), type="primary", use_container_width=True)
+                                    st.caption("🔒 256-bit SSL Encrypted • Powered by Xendit (GCash, Maya, BPI, Cards)")
                                 else:
-                                    if st.button("⚡ GENERATE XENDIT PAYMENT LINK", type="primary", use_container_width=True, key=f"gen_xen_{b['id']}"):
+                                    if st.button("🔒 GENERATE SECURED XENDIT PAYMENT LINK", type="primary", use_container_width=True, key=f"gen_xen_{b['id']}"):
                                         with st.spinner("Connecting to Xendit..."):
                                             u_email_df = pd.read_sql_query("SELECT email FROM platform_users WHERE username=?", conn, params=(renter_user,))
                                             r_email = u_email_df.iloc[0]['email'] if not u_email_df.empty else None
@@ -1004,7 +1017,7 @@ def main():
                                 st.warning("⚠️ **IMPORTANT:** After completing payment on Xendit, screenshot your confirmation page and upload it below for Admin verification.")
                             else:
                                 with st.container(border=True):
-                                    st.markdown("#### 🏦 Manual Bank Transfer")
+                                    st.markdown("#### 🏦 Manual Bank Transfer (Verified Account)")
                                     st.write("**Bank:** BPI")
                                     st.write("**Account Name:** Romeo Albao Jr.")
                                     st.write("**Account Number:** 0180 0206 08")
@@ -1018,7 +1031,7 @@ def main():
                             st.write("#### 📤 Upload Proof of Payment (Showing Reference No.)")
                             receipt_file = st.file_uploader("Upload Receipt", type=['jpg', 'png', 'jpeg'], key=f"my_rec_{b['id']}")
 
-                            if st.button("SUBMIT PAYMENT RECEIPT TO ADMIN", type="primary", use_container_width=True, key=f"my_val_{b['id']}"):
+                            if st.button("🔒 SUBMIT SECURED PAYMENT RECEIPT", type="primary", use_container_width=True, key=f"my_val_{b['id']}"):
                                 if receipt_file:
                                     receipt_bytes = receipt_file.read()
                                     conn.execute("UPDATE bookings SET receipt_img = ?, status = 'VERIFYING' WHERE id = ?", (receipt_bytes, b['id']))
