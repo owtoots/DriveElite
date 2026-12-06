@@ -1140,7 +1140,9 @@ def main():
                                 st.error("Could not load chat.")
 
                         input_key = f"chat_input_{b_ref_str}"
-                        if input_key not in st.session_state:
+                        clear_flag = f"clear_{input_key}"
+
+                        if st.session_state.pop(clear_flag, False) or input_key not in st.session_state:
                             st.session_state[input_key] = ""
 
                         c_msg, c_btn, c_ref = st.columns([4, 1, 1])
@@ -1167,7 +1169,7 @@ def main():
                                     except Exception:
                                         pass
 
-                                st.session_state[input_key] = ""
+                                st.session_state[clear_flag] = True
                                 st.rerun()
                         with c_ref:
                             if st.button("🔄 Refresh", use_container_width=True, key=f"ref_chat_{b_ref_str}"):
