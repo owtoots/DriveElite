@@ -27,35 +27,27 @@ def _haversine_road_km(coord1, coord2):
     return 6371.0 * 2 * math.asin(math.sqrt(a)) * 1.35
 
 def get_gps_coordinates(address):
-    """Expands common PH shorthand and converts an address into (lat, lon) via Photon/Nominatim."""
+    """Converts a PH address into (lat, lon) using Google Maps first, then Photon/Nominatim."""
     if not address:
         return None
-
-    # Smart PH shorthand expander for short renter inputs
-    clean = address.strip()
-    replacements = {
-        "bgc": "Bonifacio Global City, Taguig",
-        "moa": "SM Mall of Asia, Pasay",
-        "naia t1": "NAIA Terminal 1, Pasay",
-        "naia t2": "NAIA Terminal 2, Pasay",
-        "naia t3": "NAIA Terminal 3, Pasay",
-        "naia t4": "NAIA Terminal 4, Pasay",
-        "qc": "Quezon City",
-        "brgy.": "Barangay",
-        "brgy ": "Barangay ",
-        "bldg.": "Building",
-        "bldg ": "Building "
-    }
-    lower_clean = clean.lower()
-    for short, full in replacements.items():
-        if short in lower_clean:
-            import re
-            clean = re.sub(re.escape(short), full, clean, flags=re.IGNORECASE)
-
-    query = urllib.parse.quote(f"{clean}, Philippines")
+    query = urllib.parse.quote(f"{address.strip()}, Philippines")
     headers = {'User-Agent': 'DriveElite/1.0 (contact@driveelite.ph)'}
 
-    # 1. Photon (handles informal PH mall/hotel names)
+    # 1. Google Maps Geocoding (Best for PH landmarks & typos)
+    gmaps_key = os.environ.get("GOOGLE_MAPS_API_KEY")
+    if gmaps_key:
+        try:
+            url = f"https://maps.googleapis.com/maps/api/geocode/json?address={query}&key={gmaps_key.strip()}"
+            req = urllib.request.Request(url, headers=headers)
+            with urllib.request.urlopen(req, timeout=8) as resp:
+                data = json.loads(resp.read().decode())
+                if data.get("status") == "OK" and data.get("results"):
+                    loc = data["results"][0]["geometry"]["location"]
+                    return float(loc["lat"]), float(loc["lng"])
+        except Exception:
+            pass
+
+    # 2. Photon fallback
     try:
         url = f"https://photon.komoot.io/api/?q={query}&limit=1"
         req = urllib.request.Request(url, headers=headers)
@@ -67,7 +59,7 @@ def get_gps_coordinates(address):
     except Exception:
         pass
 
-    # 2. Nominatim fallback
+    # 3. Nominatim fallback
     try:
         url = f"https://nominatim.openstreetmap.org/search?q={query}&format=json&limit=1"
         req = urllib.request.Request(url, headers=headers)
